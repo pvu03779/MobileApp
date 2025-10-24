@@ -15,21 +15,16 @@ class InteractiveCookingViewController: UIViewController {
 
     private var currentIndex = 0
 
-    // MARK: - Outlets
     @IBOutlet weak var recipeImageView: UIImageView!
     @IBOutlet weak var stepLabel: UILabel!
     @IBOutlet weak var timerProgressView: UIProgressView!
-    @IBOutlet weak var timerLabel: UILabel! // Outlet for the time display label
+    @IBOutlet weak var timerLabel: UILabel!
     @IBOutlet weak var previousButton: UIButton!
     @IBOutlet weak var nextButton: UIButton!
 
-    // Removed timerStackView, timerIconImageView outlets
-
-    // Timer Properties
     private var countdownTimer: Timer?
     private var totalSecondsForStep: Int = 0
     private var remainingSeconds: Int = 0 {
-        // Update timer label whenever remainingSeconds changes
         didSet {
             timerLabel.text = formatTime(seconds: remainingSeconds)
         }
@@ -84,7 +79,6 @@ class InteractiveCookingViewController: UIViewController {
     }
 
 
-    // MARK: - Step Display Logic
     private func displayStep(at index: Int) {
         guard index >= 0 && index < steps.count else { return }
 
@@ -112,31 +106,30 @@ class InteractiveCookingViewController: UIViewController {
         nextButton.configuration = nextConfig
     }
 
-    // MARK: - Timer Logic with Progress View and Label
     private func setupTimerIfNeeded(for step: Step) {
         stopTimer()
 
         guard let durationMinutes = step.lengthInMinutes, durationMinutes > 0 else {
             print("No timer needed for step \(step.number)")
             timerProgressView.isHidden = true
-            timerLabel.isHidden = true // Hide label too
+            timerLabel.isHidden = true
             return
         }
 
         print("Setting up timer for step \(step.number) with duration: \(durationMinutes) minutes")
 
         totalSecondsForStep = durationMinutes * 60
-        remainingSeconds = totalSecondsForStep // didSet updates the label here
+        remainingSeconds = totalSecondsForStep
 
         timerProgressView.progress = 1.0
         timerProgressView.isHidden = false
-        timerLabel.isHidden = false // Show label
+        timerLabel.isHidden = false
 
         countdownTimer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(timerTick), userInfo: nil, repeats: true)
     }
 
     @objc private func timerTick() {
-        remainingSeconds -= 1 // didSet updates the label
+        remainingSeconds -= 1
         print("Timer tick: \(remainingSeconds) seconds remaining for step \(currentIndex + 1)")
 
         let progress = max(0.0, Float(remainingSeconds) / Float(totalSecondsForStep))

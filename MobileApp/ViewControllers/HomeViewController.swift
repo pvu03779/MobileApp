@@ -18,14 +18,12 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
     @IBOutlet weak var discoveryContentView: UIView!
     @IBOutlet weak var forYouCollectionViewHeightConstraint: NSLayoutConstraint!
 
-    // MARK: - Properties
     private let viewModel = HomeViewModel()
     private var cancellables = Set<AnyCancellable>()
     private let searchController = UISearchController(searchResultsController: nil)
     
     private let infoLabel = UILabel()
 
-    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -41,7 +39,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         }
     }
     
-    // MARK: - Setup Methods
     private func setupUI() {
         self.title = "Home"
         
@@ -79,17 +76,16 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         tableView.dataSource = self
         tableView.delegate = self
         tableView.rowHeight = 100
-        tableView.isHidden = true // Hide by default, only show for search
+        tableView.isHidden = true
     }
     
-    // New method to configure collection views
     private func setupCollectionViews() {
         featuredCollectionView.dataSource = self
         featuredCollectionView.delegate = self
         
         forYouCollectionView.dataSource = self
         forYouCollectionView.delegate = self
-        forYouCollectionView.isScrollEnabled = false // The scroll view handles scrolling
+        forYouCollectionView.isScrollEnabled = false
     }
     
     private func setupSearchController() {
@@ -102,7 +98,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
     }
 
     private func setupBindings() {
-        // --- Bind discovery content ---
         viewModel.$featuredRecipes
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -118,7 +113,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
             }
             .store(in: &cancellables)
             
-        // --- Bind search results ---
         viewModel.$searchResults
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -126,13 +120,11 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
             }
             .store(in: &cancellables)
             
-        // --- Bind UI State (Loading, Error, Content) ---
         Publishers.CombineLatest3(viewModel.$isLoading, viewModel.$errorMessage, viewModel.$searchResults)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] (isLoading, errorMessage, searchResults) in
                 guard let self = self else { return }
                 
-                // Default states
                 self.activityIndicator.stopAnimating()
                 self.infoLabel.isHidden = true
                 self.discoveryScrollView.isHidden = true
@@ -144,14 +136,11 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
                     self.infoLabel.text = errorMessage
                     self.infoLabel.isHidden = false
                 } else if !searchResults.isEmpty {
-                    // We are in a search state and have results
                     self.tableView.isHidden = false
                 } else if self.searchController.isActive {
-                     // We are in a search state but have no results
                     self.infoLabel.text = "No results found. Try a different search."
                     self.infoLabel.isHidden = false
                 } else {
-                    // Not searching, show discovery content
                     self.discoveryScrollView.isHidden = false
                 }
             }
@@ -161,15 +150,14 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
     // MARK: - Dynamic Height Helper
     private func updateForYouCollectionHeight(itemCount: Int) {
         let itemsPerRow = 2
-        let rowCount = (itemCount + itemsPerRow - 1) / itemsPerRow // Ceiling division
-        let rowHeight: CGFloat = 190 // Height of the "ForYouCell"
-        let spacing: CGFloat = 16 // Vertical spacing in the flow layout
+        let rowCount = (itemCount + itemsPerRow - 1) / itemsPerRow
+        let rowHeight: CGFloat = 190
+        let spacing: CGFloat = 16
         let totalHeight = CGFloat(rowCount) * rowHeight + CGFloat(rowCount - 1) * spacing
         
         forYouCollectionViewHeightConstraint.constant = totalHeight
     }
     
-    // MARK: - UICollectionViewDataSource
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         if collectionView == featuredCollectionView {
             return viewModel.featuredRecipes.count
@@ -196,17 +184,13 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         return UICollectionViewCell()
     }
     
-    // MARK: - UICollectionViewDelegateFlowLayout
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         
         if collectionView == featuredCollectionView {
-            // This size is set in the storyboard ("150x210"), so this is redundant
-            // but good to have for reference.
             return CGSize(width: 150, height: 210)
         }
         
         if collectionView == forYouCollectionView {
-            // 2-column grid
             let flowLayout = collectionViewLayout as! UICollectionViewFlowLayout
             let padding: CGFloat = flowLayout.sectionInset.left + flowLayout.sectionInset.right + flowLayout.minimumInteritemSpacing
             let availableWidth = forYouCollectionView.bounds.width - padding
@@ -217,7 +201,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         return .zero
     }
     
-    // MARK: - UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         let recipe: SpoonacularRecipe
         
@@ -234,14 +217,14 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
 
     // MARK: - UITableViewDataSource
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.searchResults.count // Use searchResults
+        return viewModel.searchResults.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: "SearchResultCell", for: indexPath) as? SearchResultTableViewCell else {
             return UITableViewCell()
         }
-        cell.configure(with: viewModel.searchResults[indexPath.row]) // Use searchResults
+        cell.configure(with: viewModel.searchResults[indexPath.row])
         return cell
     }
     
@@ -249,7 +232,7 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         
-        let recipe = viewModel.searchResults[indexPath.row] // Use searchResults
+        let recipe = viewModel.searchResults[indexPath.row]
         
         guard let detailVC = storyboard?.instantiateViewController(withIdentifier: "RecipeDetailViewController") as? RecipeDetailViewController else {
             return
@@ -277,7 +260,7 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
     // MARK: - UISearchBarDelegate
     func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
         guard let searchText = searchBar.text, !searchText.isEmpty else { return }
-        discoveryScrollView.isHidden = true // Hide discovery content
+        discoveryScrollView.isHidden = true
         Task {
             await viewModel.search(for: searchText)
         }
@@ -285,14 +268,11 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
     
     // MARK: - UISearchControllerDelegate
     func didDismissSearchController(_ searchController: UISearchController) {
-        // Called when "Cancel" is tapped or search is dismissed
         viewModel.clearSearch()
-        discoveryScrollView.isHidden = false // Show discovery content
+        discoveryScrollView.isHidden = false
     }
 }
 
-// This class definition is ALREADY in your file,
-// but make sure it matches (it's the same as before).
 class SearchResultTableViewCell: UITableViewCell {
 
     @IBOutlet weak var recipeImageView: UIImageView!

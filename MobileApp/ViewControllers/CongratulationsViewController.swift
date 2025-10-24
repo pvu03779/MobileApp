@@ -3,8 +3,6 @@ import PhotosUI
 import Combine
 
 class CongratulationsViewController: UIViewController, PHPickerViewControllerDelegate {
-
-    // MARK: - Properties
     var recipeId: Int!
     var recipeTitle: String!
 
@@ -14,11 +12,10 @@ class CongratulationsViewController: UIViewController, PHPickerViewControllerDel
 
     // MARK: - Outlets
     @IBOutlet weak var photoImageView: UIImageView!
-    @IBOutlet weak var pickPhotoButton: UIButton! // Connect this to the NEW camera button
+    @IBOutlet weak var pickPhotoButton: UIButton!
     @IBOutlet weak var saveFavoriteButton: UIButton!
     @IBOutlet weak var saveCreationButton: UIButton!
     @IBOutlet weak var finishButton: UIButton!
-    // @IBOutlet weak var feedbackLabel: UILabel! // Remove this outlet
 
     // MARK: - Lifecycle
     override func viewDidLoad() {

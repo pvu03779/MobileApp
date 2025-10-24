@@ -1,12 +1,11 @@
 import UIKit
 import Combine
-import AVKit // Keep for video playback
-import WebKit // Keep for YouTube playback if needed
+import AVKit
+import WebKit
 import SafariServices
 
 class RecipeDetailViewController: UIViewController {
     
-    // MARK: - Properties
     var recipeId: Int!
     private let viewModel = RecipeDetailViewModel()
     private let shoppingListManager = ShoppingListManager.shared
@@ -14,31 +13,26 @@ class RecipeDetailViewController: UIViewController {
     private var favoriteButton: UIBarButtonItem!
     private var cancellables = Set<AnyCancellable>()
     
-    // MARK: - NEW Outlets (Connect these in Storyboard)
     @IBOutlet weak var recipeImageView: UIImageView!
     @IBOutlet weak var playVideoButton: UIButton!
     @IBOutlet weak var titleLabel: UILabel!
-    @IBOutlet weak var subtitleLabel: UILabel! // For the text below title
-    @IBOutlet weak var infoRowStackView: UIStackView! // Container for time/diff/rating
+    @IBOutlet weak var subtitleLabel: UILabel!
+    @IBOutlet weak var infoRowStackView: UIStackView!
     @IBOutlet weak var timerIcon: UIImageView!
     @IBOutlet weak var timeLabel: UILabel!
     @IBOutlet weak var difficultyIcon: UIImageView!
     @IBOutlet weak var difficultyLabel: UILabel!
     @IBOutlet weak var ratingLabel: UILabel!
     @IBOutlet weak var ingredientsHeaderLabel: UILabel!
-    @IBOutlet weak var ingredientsContainerView: UIView! // The rounded background view
-    @IBOutlet weak var ingredientsStackView: UIStackView! // Vertical stack INSIDE container
+    @IBOutlet weak var ingredientsContainerView: UIView!
+    @IBOutlet weak var ingredientsStackView: UIStackView!
     @IBOutlet weak var cookingButton: UIButton!
-    
-    // Outlets for loading/error states
     @IBOutlet weak var activityIndicator: UIActivityIndicatorView!
     @IBOutlet weak var errorLabel: UILabel!
     
-    // Video Player Properties (Using AVPlayerViewController for simplicity if direct link)
     private var playerViewController: AVPlayerViewController?
-    private var webView: WKWebView? // Keep for YouTube fallback
+    private var webView: WKWebView?
     
-    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         setupInitialState()
@@ -51,21 +45,19 @@ class RecipeDetailViewController: UIViewController {
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        // Ensure play button remains circular after layout
         playVideoButton.layer.cornerRadius = playVideoButton.bounds.width / 2
     }
     
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        cleanupVideoPlayer() // Clean up player when view disappears
+        cleanupVideoPlayer()
     }
     
     // MARK: - Setup
     private func setupInitialState() {
-        self.title = "Recipe Details" // Standard title
+        self.title = "Recipe Details"
         
-        // Hide dynamic content initially
-        recipeImageView.image = nil // Clear image
+        recipeImageView.image = nil
         playVideoButton.isHidden = true
         titleLabel.text = ""
         subtitleLabel.text = ""
@@ -75,10 +67,8 @@ class RecipeDetailViewController: UIViewController {
         cookingButton.isHidden = true
         errorLabel.isHidden = true
         
-        // Start loading indicator
         activityIndicator.startAnimating()
         
-        // Static styling (mostly done in storyboard now)
         recipeImageView.contentMode = .scaleAspectFill
         recipeImageView.clipsToBounds = true
         ingredientsStackView.axis = .vertical
@@ -125,16 +115,12 @@ class RecipeDetailViewController: UIViewController {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] video in
                 guard let self = self else { return }
-                // Determine if button should be shown (video exists and has a non-empty ID)
                 let shouldShowPlayButton = !(video?.youTubeId.isEmpty ?? true)
-                // Set the button's hidden state based on the result
                 self.playVideoButton.isHidden = !shouldShowPlayButton
-                print("Video available: \(shouldShowPlayButton)") // Debug log
+                print("Video available: \(shouldShowPlayButton)")
                 
-                // If video becomes unavailable later, clean up player
-                if !shouldShowPlayButton { // Or simply: if video == nil
+                if !shouldShowPlayButton {
                     self.removeWebView()
-                    // videoContainerView is hidden within removeWebView
                 }
             }
             .store(in: &cancellables)
@@ -153,12 +139,10 @@ class RecipeDetailViewController: UIViewController {
             }
             .store(in: &cancellables)
         
-        // Update ingredient buttons when shopping list changes
         shoppingListManager.$shoppingListGroups
             .receive(on: DispatchQueue.main)
             .debounce(for: .milliseconds(100), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in
-                // Only update if view is loaded and recipe exists
                 if self?.isViewLoaded ?? false, let detail = self?.viewModel.recipeDetail {
                     print("Shopping list changed, updating ingredient rows.")
                     self?.populateIngredients(with: detail.extendedIngredients, from: detail)
@@ -177,7 +161,6 @@ class RecipeDetailViewController: UIViewController {
     
     // MARK: - UI Population
     private func populateUI(with recipe: RecipeDetail) {
-        // Make sure elements are visible
         recipeImageView.isHidden = false
         titleLabel.isHidden = false
         subtitleLabel.isHidden = false
@@ -186,7 +169,6 @@ class RecipeDetailViewController: UIViewController {
         ingredientsContainerView.isHidden = false
         cookingButton.isHidden = false
         
-        // Populate Image
         recipeImageView.image = UIImage(systemName: "photo")
         if let imageUrl = recipe.image {
             recipeImageView.loadImage(fromURL: imageUrl)
@@ -196,25 +178,16 @@ class RecipeDetailViewController: UIViewController {
             playVideoButton.isHidden = false
         }
         
-        // Populate Text Labels
         titleLabel.text = recipe.title
-        // Use summary for subtitle (or other field if preferred)
-        // Clean up HTML from summary
         subtitleLabel.text = recipe.summary.convertHTMLToString() ?? "No description available."
-        
-        // Populate Info Row
         populateInfoRow(time: recipe.readyInMinutes, likes: recipe.aggregateLikes)
-        
-        // Populate Ingredients
-        ingredientsHeaderLabel.text = "Ingredients Needed" // Use English
+        ingredientsHeaderLabel.text = "Ingredients Needed"
         populateIngredients(with: recipe.extendedIngredients, from: recipe)
         
-        // Configure Cooking Button (Action & Style)
         cookingButton.removeTarget(nil, action: nil, for: .allEvents)
         cookingButton.addAction(UIAction { [weak self] _ in
             self?.navigateToCookingView(for: recipe)
         }, for: .touchUpInside)
-        // Styling is mostly set in storyboard
         var cookBtnConfig = cookingButton.configuration ?? UIButton.Configuration.filled()
         cookBtnConfig.title = "Start Cooking"
         cookingButton.tintColor = .systemOrange
@@ -223,7 +196,7 @@ class RecipeDetailViewController: UIViewController {
     
     private func populateInfoRow(time: Int?, likes: Int?) {
         if let time = time {
-            timeLabel.text = "\(time) mins" // English
+            timeLabel.text = "\(time) mins"
             timerIcon.isHidden = false
             timeLabel.isHidden = false
         } else {
@@ -231,15 +204,11 @@ class RecipeDetailViewController: UIViewController {
             timeLabel.isHidden = true
         }
         
-        // Difficulty - Placeholder or simple logic based on time/likes
-        // Spoonacular doesn't provide a direct difficulty rating reliably.
-        // We'll use a placeholder "Medium" for now.
-        difficultyLabel.text = "Medium" // English placeholder
-        difficultyIcon.image = UIImage(systemName: "flame.fill") // Assuming flame icon is always shown
+        difficultyLabel.text = "Medium"
+        difficultyIcon.image = UIImage(systemName: "flame.fill")
         difficultyIcon.isHidden = false
         difficultyLabel.isHidden = false
         
-        // Rating - Convert likes to stars (simple example)
         if let likes = likes {
             ratingLabel.text = likesToStars(likes)
             ratingLabel.isHidden = false
@@ -247,10 +216,9 @@ class RecipeDetailViewController: UIViewController {
             ratingLabel.isHidden = true
         }
         
-        infoRowStackView.isHidden = (time == nil && likes == nil) // Hide whole row if no data
+        infoRowStackView.isHidden = (time == nil && likes == nil)
     }
     
-    // Helper to convert likes to a star rating string (example logic)
     private func likesToStars(_ likes: Int) -> String {
         switch likes {
         case 0..<20: return "★☆☆☆☆"
@@ -263,26 +231,23 @@ class RecipeDetailViewController: UIViewController {
     
     
     private func populateIngredients(with ingredients: [Ingredient], from recipe: RecipeDetail) {
-        // Remove old rows
         for arrangedSubview in ingredientsStackView.arrangedSubviews {
             ingredientsStackView.removeArrangedSubview(arrangedSubview)
             arrangedSubview.removeFromSuperview()
         }
-        // Add new rows
         for ingredient in ingredients {
             let ingredientRow = createIngredientRow(for: ingredient, from: recipe)
             ingredientsStackView.addArrangedSubview(ingredientRow)
         }
     }
     
-    // MARK: - Ingredient Row Creation (Matches New Design)
     private func createIngredientRow(for ingredient: Ingredient, from recipe: RecipeDetail) -> UIView {
         
         let nameLabel = UILabel()
         let addButton = UIButton(type: .system)
         
-        nameLabel.text = ingredient.original.capitalized // Capitalize for better look
-        nameLabel.numberOfLines = 0 // Allow wrapping
+        nameLabel.text = ingredient.original.capitalized
+        nameLabel.numberOfLines = 0
         nameLabel.font = .systemFont(ofSize: 16)
         nameLabel.setContentHuggingPriority(.defaultLow, for: .horizontal) // Allow label to wrap width
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -300,12 +265,9 @@ class RecipeDetailViewController: UIViewController {
             addButton.tintColor = .systemOrange
             addButton.isEnabled = true
         }
-        // Set minimum touch target size
+    
         addButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         addButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-        
-        
-        // --- Add Action ---
         addButton.addAction(UIAction { [weak self] _ in
             guard let self = self else { return }
             if !self.shoppingListManager.isIngredientAdded(id: ingredient.apiId, from: recipe.id) {
@@ -314,29 +276,23 @@ class RecipeDetailViewController: UIViewController {
             }
         }, for: .touchUpInside)
         
-        // --- Assemble Row ---
-        
-        // Horizontal stack for text and button
         let rowStack = UIStackView(arrangedSubviews: [nameLabel, addButton])
         rowStack.axis = .horizontal
         rowStack.spacing = 8
-        rowStack.alignment = .center // Vertically align text block and button
+        rowStack.alignment = .center
         
         return rowStack
     }
     
-    // MARK: - Actions
     @IBAction func playButtonTapped(_ sender: UIButton) {
         print("Play button tapped!")
         guard let video = viewModel.recipeVideo, !video.youTubeId.isEmpty else {
             print("No YouTube ID available.")
-            // Fallback: Try opening sourceUrl in Safari
             if let sourceUrlString = viewModel.recipeDetail?.sourceUrl, let url = URL(string: sourceUrlString) {
                 print("Attempting to open source URL in Safari: \(url)")
-                presentSafariViewController(url: url) // <-- Call the helper function
+                presentSafariViewController(url: url)
             } else {
                 print("No source URL available either.")
-                // Optionally show an alert to the user
                 let alert = UIAlertController(title: "Video Unavailable", message: "Could not find a video or source link for this recipe.", preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: "OK", style: .default))
                 present(alert, animated: true)
@@ -346,30 +302,27 @@ class RecipeDetailViewController: UIViewController {
         presentVideoPlayer(youTubeId: video.youTubeId)
     }
     
-    // MARK: - Video Playback Presentation
     private func presentVideoPlayer(youTubeId: String) {
-        cleanupVideoPlayer() // Ensure any old player is gone
+        cleanupVideoPlayer()
         
         print("Presenting WebView for YouTube ID: \(youTubeId)")
         
         let webConfiguration = WKWebViewConfiguration()
         webConfiguration.allowsInlineMediaPlayback = true
-        webConfiguration.mediaTypesRequiringUserActionForPlayback = [] // Attempt to allow autoplay
+        webConfiguration.mediaTypesRequiringUserActionForPlayback = []
         
         let tempWebView = WKWebView(frame: .zero, configuration: webConfiguration)
-        tempWebView.navigationDelegate = self // For loading feedback/errors
+        tempWebView.navigationDelegate = self
         
-        guard let embedURL = URL(string: "https://www.youtube.com/embed/\(youTubeId)?playsinline=1&autoplay=1") else { // Add autoplay=1
+        guard let embedURL = URL(string: "https://www.youtube.com/embed/\(youTubeId)?playsinline=1&autoplay=1") else {
             print("Could not create embed URL")
             return
         }
         
-        // Create a new View Controller to present modally
         let videoVC = UIViewController()
         tempWebView.translatesAutoresizingMaskIntoConstraints = false
         videoVC.view.addSubview(tempWebView)
         
-        // Constrain webview to fill the modal view controller
         NSLayoutConstraint.activate([
             tempWebView.topAnchor.constraint(equalTo: videoVC.view.topAnchor),
             tempWebView.leadingAnchor.constraint(equalTo: videoVC.view.leadingAnchor),
@@ -377,22 +330,19 @@ class RecipeDetailViewController: UIViewController {
             tempWebView.trailingAnchor.constraint(equalTo: videoVC.view.trailingAnchor)
         ])
         
-        self.webView = tempWebView // Store reference
+        self.webView = tempWebView
         
         print("Loading URL: \(embedURL.absoluteString)")
         let request = URLRequest(url: embedURL)
         webView?.load(request)
         
-        // Present the view controller containing the webview
-        videoVC.modalPresentationStyle = .automatic // Or .fullScreen, .pageSheet etc.
+        videoVC.modalPresentationStyle = .automatic
         present(videoVC, animated: true)
     }
     
     private func presentSafariViewController(url: URL) {
-        // Check if the URL scheme is http or https before presenting
         guard ["http", "https"].contains(url.scheme?.lowercased()) else {
             print("Cannot open URL scheme: \(url.scheme ?? "nil")")
-            // Optionally show an alert
             let alert = UIAlertController(title: "Cannot Open Link", message: "The provided link cannot be opened.", preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "OK", style: .default))
             present(alert, animated: true)
@@ -403,21 +353,17 @@ class RecipeDetailViewController: UIViewController {
     }
     
     private func removeWebView() {
-        // Dismiss modal if webView is presented modally
         webView?.parentViewController?.dismiss(animated: false, completion: nil)
         
         webView?.stopLoading()
         webView?.removeFromSuperview()
         webView = nil
         print("WebView removed.")
-        // Keep container hidden (assuming it was used before modal presentation)
-        // videoContainerView?.isHidden = true // Remove if not using container view
-        // Show play button again if video data still exists
         playVideoButton.isHidden = (viewModel.recipeVideo == nil || viewModel.recipeVideo?.youTubeId.isEmpty == true)
     }
     
     private func cleanupVideoPlayer() {
-        removeWebView() // Consolidate cleanup logic
+        removeWebView()
         playerViewController?.player?.pause()
         playerViewController = nil
         print("Video player cleaned up.")
@@ -448,10 +394,8 @@ extension RecipeDetailViewController: WKNavigationDelegate {
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         print("Modal WebView failed to load: \(error.localizedDescription)")
-        // Dismiss the modal on failure?
         webView.parentViewController?.dismiss(animated: true)
         cleanupVideoPlayer()
-        // Optionally show an error to the user
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         print("Modal WebView failed provisional navigation: \(error.localizedDescription)")
@@ -460,7 +404,6 @@ extension RecipeDetailViewController: WKNavigationDelegate {
     }
 }
 
-// Helper to find parent VC for WKWebView dismissal
 extension UIView {
     var parentViewController: UIViewController? {
         var parentResponder: UIResponder? = self
@@ -475,17 +418,15 @@ extension UIView {
 }
 
 
-// Helper Extension to clean HTML string (basic example)
 extension String {
     func convertHTMLToString() -> String? {
         guard let data = self.data(using: .utf8) else { return nil }
         do {
-            // Options to interpret as HTML and use document attributes for encoding
             let attributedString = try NSAttributedString(data: data, options: [.documentType: NSAttributedString.DocumentType.html, .characterEncoding: String.Encoding.utf8.rawValue], documentAttributes: nil)
-            return attributedString.string // Return plain string
+            return attributedString.string
         } catch {
             print("Error converting HTML to String: \(error)")
-            return nil // Return nil on error
+            return nil
         }
     }
 }

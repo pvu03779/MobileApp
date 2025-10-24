@@ -62,7 +62,6 @@ class AboutViewController: UIViewController {
             ("Combine", "Used for reactive data binding between ViewModels and ViewControllers.")
         ])
 
-        // --- Add all views to an array for easy setup ---
         let allViews = [
             appInfoView, divider1,
             designHeader, designBody, divider2,
@@ -110,8 +109,6 @@ class AboutViewController: UIViewController {
     }
 }
 
-
-// MARK: - UI Creation Helper Functions
 private extension AboutViewController {
     
     func createSectionHeader(title: String) -> UILabel {
@@ -156,7 +153,6 @@ private extension AboutViewController {
     }
 }
 
-// Helper for creating fonts with a specific weight
 extension UIFont {
     static func preferredFont(forTextStyle style: TextStyle, weight: Weight) -> UIFont {
         let metrics = UIFontMetrics(forTextStyle: style)

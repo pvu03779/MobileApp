@@ -7,16 +7,10 @@
 
 import Foundation
 
-// The data model structs (SpoonacularRecipe, etc.)
-// are now correctly defined in SpoonacularAPIService.swift
-
 @MainActor
 class HomeViewModel: ObservableObject {
     
-    // Renamed 'recipes' to 'searchResults' for clarity
     @Published var searchResults: [SpoonacularRecipe] = []
-    
-    // New properties for the discovery screen
     @Published var featuredRecipes: [SpoonacularRecipe] = []
     @Published var forYouRecipes: [SpoonacularRecipe] = []
     
@@ -25,7 +19,6 @@ class HomeViewModel: ObservableObject {
     
     private let apiService = SpoonacularAPIService()
     
-    // Updated to fetch for both new sections
     func fetchInitialRecipes() async {
         guard featuredRecipes.isEmpty && forYouRecipes.isEmpty && !isLoading else { return }
         
@@ -33,10 +26,7 @@ class HomeViewModel: ObservableObject {
         self.errorMessage = nil
         
         do {
-            // Fetch recipes for the "Featured" horizontal list
             let featured = try await apiService.fetchRandomRecipes(count: 4)
-            
-            // Fetch recipes for the "For You" grid
             let forYou = try await apiService.fetchRandomRecipes(count: 4)
             
             self.featuredRecipes = featured
@@ -49,7 +39,6 @@ class HomeViewModel: ObservableObject {
         }
     }
     
-    // Updated to populate the 'searchResults' array
     func search(for query: String) async {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
             self.searchResults = []
@@ -68,7 +57,6 @@ class HomeViewModel: ObservableObject {
         self.isLoading = false
     }
     
-    // New function to clear search and return to discovery view
     func clearSearch() {
         searchResults = []
         errorMessage = nil

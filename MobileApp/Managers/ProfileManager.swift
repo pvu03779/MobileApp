@@ -61,7 +61,7 @@ class ProfileManager: ObservableObject {
     }
     
     func loadDataForCurrentUser() {
-        print("ProfileManager: Loading data for current user...")
+        print("ProfileManager: Loading data")
         loadSavedRecipes()
         loadCreations()
         
@@ -71,7 +71,7 @@ class ProfileManager: ObservableObject {
     }
     
     func clearLocalData() {
-        print("ProfileManager: Clearing local data...")
+        print("ProfileManager: Clearing")
         savedRecipes = []
         creations = []
         fullSavedRecipeDetails = []
@@ -85,7 +85,7 @@ class ProfileManager: ObservableObject {
             let data = try encoder.encode(savedRecipes)
             UserDefaults.standard.set(data, forKey: savedRecipesKey)
         } catch {
-            print("Error encoding saved recipes: \(error)")
+            print("Error: \(error)")
         }
     }
     
@@ -98,7 +98,7 @@ class ProfileManager: ObservableObject {
             let decoder = JSONDecoder()
             self.savedRecipes = try decoder.decode([SavedRecipe].self, from: data)
         } catch {
-            print("Error decoding saved recipes: \(error)")
+            print("Error: \(error)")
             self.savedRecipes = []
         }
     }
@@ -109,7 +109,7 @@ class ProfileManager: ObservableObject {
             let data = try encoder.encode(creations)
             UserDefaults.standard.set(data, forKey: creationsKey)
         } catch {
-            print("Error encoding creations: \(error)")
+            print("Error \(error)")
         }
     }
     
@@ -122,12 +122,11 @@ class ProfileManager: ObservableObject {
             let decoder = JSONDecoder()
             self.creations = try decoder.decode([Creation].self, from: data)
         } catch {
-            print("Error decoding creations: \(error)")
+            print("Error \(error)")
             self.creations = []
         }
     }
-    
-    // MARK: - Public Methods
+
     
     private func fetchDetailsForSavedRecipes() async {
         var details: [RecipeDetail] = []
@@ -149,10 +148,7 @@ class ProfileManager: ObservableObject {
     
     func signOut() {
         clearLocalData()
-        
-        // *** CLEAR LOCAL SHOPPING LIST ***
         ShoppingListManager.shared.clearShoppingList()
-        
         try? Auth.auth().signOut()
         NotificationCenter.default.post(name: .didSignOut, object: nil)
     }
