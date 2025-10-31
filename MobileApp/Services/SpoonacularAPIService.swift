@@ -48,10 +48,10 @@ enum NetworkError: Error {
 }
 
 class SpoonacularAPIService {
-    private let apiKey = "api_key"
+    private let apiKey = "669aaaeebc2c443dad9cb08436de8d23"
     
     func searchRecipes(query: String) async throws -> [SpoonacularRecipe] {
-        var components = URLComponents(string: "https://api.sponacular.com/recipes/complexSearch")
+        var components = URLComponents(string: "https://api.spoonacular.com/recipes/complexSearch")
         components?.queryItems = [
             URLQueryItem(name: "query", value: query),
             URLQueryItem(name: "apiKey", value: apiKey)

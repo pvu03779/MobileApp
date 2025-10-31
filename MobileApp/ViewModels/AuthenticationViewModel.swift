@@ -14,7 +14,7 @@ class AuthenticationViewModel: ObservableObject {
     @Published var email = ""
     @Published var password = ""
     @Published var errorMessage = ""
-    @Published var isAuthenticated = true
+    @Published var isAuthenticated = false
     
     func signIn() async {
         guard !email.isEmpty, !password.isEmpty else {

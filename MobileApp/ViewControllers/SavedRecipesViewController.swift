@@ -23,8 +23,6 @@ class SavedRecipesViewController: UIViewController, UITableViewDataSource, UITab
         tableView.reloadData()
     }
     
-    // MARK: - UITableViewDataSource
-    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return savedRecipes.count
     }
@@ -41,8 +39,6 @@ class SavedRecipesViewController: UIViewController, UITableViewDataSource, UITab
         return cell
     }
     
-    // MARK: - UITableViewDelegate
-    
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         
@@ -55,27 +51,5 @@ class SavedRecipesViewController: UIViewController, UITableViewDataSource, UITab
         detailVC.recipeId = recipe.id
         
         self.parent?.navigationController?.pushViewController(detailVC, animated: true)
-    }
-}
-
-class ProfileGridSavedCell: UICollectionViewCell {
-    @IBOutlet weak var imageViewTest: UIImageView!
-
-    private var imageLoadingTask: URLSessionDataTask?
-
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        imageLoadingTask?.cancel()
-        imageViewTest.image = nil
-    }
-
-    func configure(with creation: Creation) {
-        imageViewTest.image = UIImage(systemName: "photo.artframe")
-    }
-
-    func configure(with recipe: RecipeDetail) {
-        if let imageUrl = recipe.image {
-            imageLoadingTask = imageViewTest.loadImage(fromURL: imageUrl)
-        }
     }
 }

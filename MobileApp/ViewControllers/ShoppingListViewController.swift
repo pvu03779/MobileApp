@@ -69,7 +69,6 @@ class ShoppingListViewController: UIViewController, UITableViewDataSource, UITab
         print("ShoppingListVC: Updating empty state. Is empty: \(isEmpty)")
     }
     
-    // MARK: - Search Logic
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         applySearchFilter()
     }

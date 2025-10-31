@@ -76,7 +76,6 @@ class AboutViewController: UIViewController {
             contentView.addSubview(aView)
         }
         
-        // --- Create the vertical chain of constraints ---
         NSLayoutConstraint.activate([
 
             appInfoView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),

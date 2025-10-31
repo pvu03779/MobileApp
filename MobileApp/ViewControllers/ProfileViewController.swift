@@ -11,10 +11,15 @@ import Combine
 
 class ProfileViewController: UIViewController {
     
-    // MARK: - Outlets
+    @IBOutlet weak var segmentedControl: UISegmentedControl!
     @IBOutlet weak var savedRecipesContainerView: UIView!
+    @IBOutlet weak var creationsContainerView: UIView!
+    
     private let emptyStateLabel = UILabel()
+    
     private var savedRecipesVC: SavedRecipesViewController!
+    private var creationsVC: CreationsViewController!
+    
     private var cancellables = Set<AnyCancellable>()
     
     // MARK: - Lifecycle
@@ -23,38 +28,51 @@ class ProfileViewController: UIViewController {
         
         setupHeader()
         setupEmptyStateLabel()
-        setupChildViewController()
+        setupChildViewControllers()
         setupBindings()
+        
+        // Add action for the segmented control
+        segmentedControl.addTarget(self, action: #selector(segmentedControlChanged(_:)), for: .valueChanged)
+        
+        // Set initial view state
+        updateViewForSegment(index: 0)
     }
     
     // MARK: - Setup
     private func setupHeader() {
-        self.title = "Favourite List"
-        
+        self.title = "Profile"
     }
     
     private func setupEmptyStateLabel() {
-        emptyStateLabel.text = "Your favourite list is empty."
         emptyStateLabel.textColor = .secondaryLabel
         emptyStateLabel.textAlignment = .center
+        emptyStateLabel.numberOfLines = 0
         emptyStateLabel.isHidden = true
         emptyStateLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(emptyStateLabel)
+        
         NSLayoutConstraint.activate([
             emptyStateLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            emptyStateLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            emptyStateLabel.centerYAnchor.constraint(equalTo: savedRecipesContainerView.centerYAnchor), // Use one container as anchor
             emptyStateLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 16),
             emptyStateLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -16)
         ])
     }
     
-    private func setupChildViewController() {
+    private func setupChildViewControllers() {
         savedRecipesVC = storyboard!.instantiateViewController(withIdentifier: "SavedRecipesViewController") as? SavedRecipesViewController
         addChild(savedRecipesVC)
         savedRecipesContainerView.addSubview(savedRecipesVC.view)
         savedRecipesVC.view.frame = savedRecipesContainerView.bounds
         savedRecipesVC.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         savedRecipesVC.didMove(toParent: self)
+        
+        creationsVC = storyboard!.instantiateViewController(withIdentifier: "CreationsViewController") as? CreationsViewController
+        addChild(creationsVC)
+        creationsContainerView.addSubview(creationsVC.view)
+        creationsVC.view.frame = creationsContainerView.bounds
+        creationsVC.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        creationsVC.didMove(toParent: self)
     }
     
     private func setupBindings() {
@@ -63,10 +81,46 @@ class ProfileViewController: UIViewController {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] recipes in
                 self?.savedRecipesVC.update(with: recipes)
-                let isEmpty = recipes.isEmpty
-                self?.emptyStateLabel.isHidden = !isEmpty
-                self?.savedRecipesContainerView.isHidden = isEmpty
+                self?.updateEmptyState()
             }
             .store(in: &cancellables)
+            
+        manager.$creations
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] creations in
+                self?.creationsVC.update(with: creations)
+                self?.updateEmptyState()
+            }
+            .store(in: &cancellables)
+    }
+    
+    @objc private func segmentedControlChanged(_ sender: UISegmentedControl) {
+        updateViewForSegment(index: sender.selectedSegmentIndex)
+    }
+    
+    private func updateViewForSegment(index: Int) {
+        if index == 0 {
+            savedRecipesContainerView.isHidden = false
+            creationsContainerView.isHidden = true
+        } else {
+            savedRecipesContainerView.isHidden = true
+            creationsContainerView.isHidden = false
+        }
+        updateEmptyState()
+    }
+    
+    private func updateEmptyState() {
+        let manager = ProfileManager.shared
+        let selectedIndex = segmentedControl.selectedSegmentIndex
+        
+        if selectedIndex == 0 {
+            let isEmpty = manager.fullSavedRecipeDetails.isEmpty
+            emptyStateLabel.text = "Your favourite list is empty."
+            emptyStateLabel.isHidden = !isEmpty
+        } else {
+            let isEmpty = manager.creations.isEmpty
+            emptyStateLabel.text = "You have no saved creations."
+            emptyStateLabel.isHidden = !isEmpty
+        }
     }
 }

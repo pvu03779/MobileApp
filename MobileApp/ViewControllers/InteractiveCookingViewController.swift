@@ -9,7 +9,6 @@ import UIKit
 
 class InteractiveCookingViewController: UIViewController {
 
-    // MARK: - Properties
     var steps: [Step] = []
     var recipe: RecipeDetail!
 
@@ -30,7 +29,6 @@ class InteractiveCookingViewController: UIViewController {
         }
     }
 
-    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         self.title = "Cooking"
@@ -142,7 +140,6 @@ class InteractiveCookingViewController: UIViewController {
             stopTimer()
             print("Timer finished for step \(currentIndex + 1)")
             timerProgressView.progress = 0.0
-            // Keep label showing "00:00"
         }
     }
 
@@ -152,14 +149,12 @@ class InteractiveCookingViewController: UIViewController {
         print("Timer invalidated/stopped for step \(currentIndex + 1)")
     }
 
-    // MARK: - Formatting Helper (Restored for Label)
     private func formatTime(seconds: Int) -> String {
         let minutes = max(0, (seconds % 3600) / 60)
         let secs = max(0, (seconds % 3600) % 60)
         return String(format: "%02d:%02d", minutes, secs)
     }
 
-    // MARK: - Actions
     @IBAction func previousButtonTapped(_ sender: UIButton) {
         displayStep(at: currentIndex - 1)
     }
@@ -172,7 +167,6 @@ class InteractiveCookingViewController: UIViewController {
         }
     }
 
-    // MARK: - Navigation
     private func navigateToCongratulations() {
          guard let congratsVC = storyboard?.instantiateViewController(withIdentifier: "CongratulationsViewController") as? CongratulationsViewController else {
               return

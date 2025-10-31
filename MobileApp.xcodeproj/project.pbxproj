@@ -10,6 +10,8 @@
 		5330AE1C2EA7E1E700481A77 /* FeaturedRecipeCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5330AE1B2EA7E1E500481A77 /* FeaturedRecipeCell.swift */; };
 		5330AE1E2EA7E1FE00481A77 /* ForYouRecipeCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5330AE1D2EA7E1FD00481A77 /* ForYouRecipeCell.swift */; };
 		5330AE212EA7E25C00481A77 /* UIImageView+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5330AE202EA7E25600481A77 /* UIImageView+Extensions.swift */; };
+		533A51BE2EAE75490056241C /* ExploreViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533A51BD2EAE75480056241C /* ExploreViewController.swift */; };
+		533A51C02EAE75710056241C /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533A51BF2EAE756C0056241C /* ExploreViewModel.swift */; };
 		E15733B82E9D4B2800F1AF72 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15733B72E9D4B2800F1AF72 /* AppDelegate.swift */; };
 		E15733BA2E9D4B2800F1AF72 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15733B92E9D4B2800F1AF72 /* SceneDelegate.swift */; };
 		E15733BF2E9D4B2800F1AF72 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E15733BD2E9D4B2800F1AF72 /* Main.storyboard */; };
@@ -64,6 +66,8 @@
 		5330AE1B2EA7E1E500481A77 /* FeaturedRecipeCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedRecipeCell.swift; sourceTree = "<group>"; };
 		5330AE1D2EA7E1FD00481A77 /* ForYouRecipeCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForYouRecipeCell.swift; sourceTree = "<group>"; };
 		5330AE202EA7E25600481A77 /* UIImageView+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImageView+Extensions.swift"; sourceTree = "<group>"; };
+		533A51BD2EAE75480056241C /* ExploreViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreViewController.swift; sourceTree = "<group>"; };
+		533A51BF2EAE756C0056241C /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreViewModel.swift; sourceTree = "<group>"; };
 		E15733B42E9D4B2800F1AF72 /* MobileApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MobileApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E15733B72E9D4B2800F1AF72 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		E15733B92E9D4B2800F1AF72 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -204,6 +208,7 @@
 		E15733F32E9D4DB300F1AF72 /* ViewControllers */ = {
 			isa = PBXGroup;
 			children = (
+				533A51BD2EAE75480056241C /* ExploreViewController.swift */,
 				E15733F42E9D4DCB00F1AF72 /* AuthenticationViewController.swift */,
 				E198C2EE2E9D7B3A000386B9 /* AboutViewController.swift */,
 				E198C2F02E9D7DB9000386B9 /* HomeViewController.swift */,
@@ -221,6 +226,7 @@
 		E15733F82E9D4E9500F1AF72 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
+				533A51BF2EAE756C0056241C /* ExploreViewModel.swift */,
 				E15733FE2E9D5A7100F1AF72 /* HomeViewModel.swift */,
 				E15733F62E9D4E8E00F1AF72 /* AuthenticationViewModel.swift */,
 				E1A771CC2E9FE4D4005FF6D5 /* RecipeDetailViewModel.swift */,
@@ -415,6 +421,8 @@
 				E1D78C5B2EA1387A009B9738 /* ProfileManager.swift in Sources */,
 				E15733BA2E9D4B2800F1AF72 /* SceneDelegate.swift in Sources */,
 				E15734022E9D5AC800F1AF72 /* SpoonacularAPIService.swift in Sources */,
+				533A51BE2EAE75490056241C /* ExploreViewController.swift in Sources */,
+				533A51C02EAE75710056241C /* ExploreViewModel.swift in Sources */,
 				E1D78C662EA1436D009B9738 /* SavedRecipesViewController.swift in Sources */,
 				E1D78C5D2EA139FB009B9738 /* FileManagerHelper.swift in Sources */,
 				5330AE1C2EA7E1E700481A77 /* FeaturedRecipeCell.swift in Sources */,

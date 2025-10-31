@@ -53,7 +53,6 @@ class RecipeDetailViewController: UIViewController {
         cleanupVideoPlayer()
     }
     
-    // MARK: - Setup
     private func setupInitialState() {
         self.title = "Recipe Details"
         
@@ -159,7 +158,6 @@ class RecipeDetailViewController: UIViewController {
             .store(in: &cancellables)
     }
     
-    // MARK: - UI Population
     private func populateUI(with recipe: RecipeDetail) {
         recipeImageView.isHidden = false
         titleLabel.isHidden = false
@@ -369,7 +367,6 @@ class RecipeDetailViewController: UIViewController {
         print("Video player cleaned up.")
     }
     
-    // MARK: - Navigation
     private func navigateToCookingView(for recipe: RecipeDetail) {
         guard let steps = recipe.analyzedInstructions.first?.steps, !steps.isEmpty else {
             let alert = UIAlertController(title: "No Steps", message: "Sorry, cooking instructions aren't available for this recipe.", preferredStyle: .alert)
@@ -387,7 +384,6 @@ class RecipeDetailViewController: UIViewController {
     
 }
 
-// MARK: - WKNavigationDelegate (Optional for Debugging)
 extension RecipeDetailViewController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         print("Modal WebView did finish loading content.")

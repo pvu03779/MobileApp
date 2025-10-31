@@ -90,7 +90,7 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
     
     private func setupSearchController() {
         navigationItem.searchController = searchController
-        searchController.delegate = self // Set delegate to handle dismissal
+        searchController.delegate = self
         searchController.searchBar.delegate = self
         searchController.searchBar.placeholder = "What do you want to cook?"
         searchController.obscuresBackgroundDuringPresentation = false
@@ -147,7 +147,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
             .store(in: &cancellables)
     }
     
-    // MARK: - Dynamic Height Helper
     private func updateForYouCollectionHeight(itemCount: Int) {
         let itemsPerRow = 2
         let rowCount = (itemCount + itemsPerRow - 1) / itemsPerRow
@@ -215,7 +214,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         navigateToDetail(recipeId: recipe.id)
     }
 
-    // MARK: - UITableViewDataSource
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return viewModel.searchResults.count
     }
@@ -228,7 +226,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         return cell
     }
     
-    // MARK: - UITableViewDelegate
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         
@@ -243,7 +240,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         navigationController?.pushViewController(detailVC, animated: true)
     }
     
-    // MARK: - Navigation
     private func navigateToDetail(recipeId: Int) {
         guard let detailVC = storyboard?.instantiateViewController(withIdentifier: "RecipeDetailViewController") as? RecipeDetailViewController else {
             return
@@ -257,7 +253,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         self.navigationController?.pushViewController(aboutVC, animated: true)
     }
     
-    // MARK: - UISearchBarDelegate
     func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
         guard let searchText = searchBar.text, !searchText.isEmpty else { return }
         discoveryScrollView.isHidden = true
@@ -266,7 +261,6 @@ class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDe
         }
     }
     
-    // MARK: - UISearchControllerDelegate
     func didDismissSearchController(_ searchController: UISearchController) {
         viewModel.clearSearch()
         discoveryScrollView.isHidden = false
@@ -297,6 +291,11 @@ class SearchResultTableViewCell: UITableViewCell {
         if let imageUrlString = recipe.image {
             imageLoadingTask = recipeImageView.loadImage(fromURL: imageUrlString)
         }
+    }
+    
+    func configure(with creation: Creation) {
+        titleLabel.text = creation.recipeTitle
+        recipeImageView.image = FileManagerHelper.shared.loadImage(fileName: creation.imageUrl)
     }
 
     override func prepareForReuse() {

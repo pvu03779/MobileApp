@@ -77,7 +77,6 @@ class ProfileManager: ObservableObject {
         fullSavedRecipeDetails = []
     }
     
-    // MARK: - Persistence (UserDefaults)
     
     private func saveSavedRecipes() {
         do {
