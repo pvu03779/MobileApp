@@ -297,45 +297,9 @@ class RecipeDetailViewController: UIViewController {
             }
             return
         }
-        presentVideoPlayer(youTubeId: video.youTubeId)
-    }
-    
-    private func presentVideoPlayer(youTubeId: String) {
-        cleanupVideoPlayer()
-        
-        print("Presenting WebView for YouTube ID: \(youTubeId)")
-        
-        let webConfiguration = WKWebViewConfiguration()
-        webConfiguration.allowsInlineMediaPlayback = true
-        webConfiguration.mediaTypesRequiringUserActionForPlayback = []
-        
-        let tempWebView = WKWebView(frame: .zero, configuration: webConfiguration)
-        tempWebView.navigationDelegate = self
-        
-        guard let embedURL = URL(string: "https://www.youtube.com/embed/\(youTubeId)?playsinline=1&autoplay=1") else {
-            print("Could not create embed URL")
-            return
-        }
-        
-        let videoVC = UIViewController()
-        tempWebView.translatesAutoresizingMaskIntoConstraints = false
-        videoVC.view.addSubview(tempWebView)
-        
-        NSLayoutConstraint.activate([
-            tempWebView.topAnchor.constraint(equalTo: videoVC.view.topAnchor),
-            tempWebView.leadingAnchor.constraint(equalTo: videoVC.view.leadingAnchor),
-            tempWebView.bottomAnchor.constraint(equalTo: videoVC.view.bottomAnchor),
-            tempWebView.trailingAnchor.constraint(equalTo: videoVC.view.trailingAnchor)
-        ])
-        
-        self.webView = tempWebView
-        
-        print("Loading URL: \(embedURL.absoluteString)")
-        let request = URLRequest(url: embedURL)
-        webView?.load(request)
-        
-        videoVC.modalPresentationStyle = .automatic
-        present(videoVC, animated: true)
+
+        guard let url = URL(string: "https://www.youtube.com/watch?v=\(video.youTubeId)") else { return }
+        presentSafariViewController(url: url)
     }
     
     private func presentSafariViewController(url: URL) {
@@ -382,22 +346,6 @@ class RecipeDetailViewController: UIViewController {
         navigationController?.pushViewController(cookingVC, animated: true)
     }
     
-}
-
-extension RecipeDetailViewController: WKNavigationDelegate {
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        print("Modal WebView did finish loading content.")
-    }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        print("Modal WebView failed to load: \(error.localizedDescription)")
-        webView.parentViewController?.dismiss(animated: true)
-        cleanupVideoPlayer()
-    }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        print("Modal WebView failed provisional navigation: \(error.localizedDescription)")
-        webView.parentViewController?.dismiss(animated: true)
-        cleanupVideoPlayer()
-    }
 }
 
 extension UIView {
